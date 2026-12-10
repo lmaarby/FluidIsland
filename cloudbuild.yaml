@@ -1,0 +1,42 @@
+# Google Cloud Build configuration for FluidIsland (One UI 8.5 / 9 - Galaxy A54)
+# Usage:
+#   gcloud builds submit --config=cloudbuild.yaml --substitutions=_ARTIFACT_BUCKET=YOUR_BUCKET_NAME .
+
+substitutions:
+  _ARTIFACT_BUCKET: '${PROJECT_ID}_cloudbuild'
+  _CMDLINE_TOOLS_URL: 'https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip'
+
+steps:
+  - id: 'build-debug-apk'
+    name: 'gradle:9.6.1-jdk17-noble'
+    entrypoint: 'bash'
+    env:
+      - 'ANDROID_HOME=/opt/android-sdk'
+      - 'ANDROID_SDK_ROOT=/opt/android-sdk'
+      - 'GRADLE_OPTS=-Dorg.gradle.daemon=false -Xmx3g'
+    args:
+      - '-ceu'
+      - |
+        apt-get update -qq && apt-get install -y -qq curl unzip > /dev/null
+        mkdir -p /opt/android-sdk/cmdline-tools
+        curl -fsSL "${_CMDLINE_TOOLS_URL}" -o /tmp/cmdline-tools.zip
+        unzip -q /tmp/cmdline-tools.zip -d /opt/android-sdk/cmdline-tools
+        mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest
+        rm -f /tmp/cmdline-tools.zip
+
+        yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses > /dev/null || true
+        /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk           "platform-tools"           "platforms;android-37"           "build-tools;36.0.0"
+
+        gradle assembleDebug --no-daemon
+
+artifacts:
+  objects:
+    location: 'gs://${_ARTIFACT_BUCKET}/fluidisland/$BUILD_ID/'
+    paths:
+      - 'app/build/outputs/apk/debug/app-debug.apk'
+
+options:
+  machineType: 'E2_STANDARD_2'
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '1200s'

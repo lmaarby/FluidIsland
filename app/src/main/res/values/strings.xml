@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FluidIsland</string>
+    <string name="accessibility_service_label">FluidIsland Overlay</string>
+    <string name="accessibility_service_description">Renders an interactive iOS Dynamic Island and ColorOS Fluid Cloud overlay tuned for Samsung Galaxy A54 on One UI 8.5 and One UI 9.</string>
+    <string name="notification_listener_label">FluidIsland Live Alerts</string>
+</resources>
